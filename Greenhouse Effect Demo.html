@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greenhouse Effect Demo</title>
+<style>
+:root {
+    --background: #101b2b;
+    --panel: #1b2b40;
+    --text: #f1f5f9;
+    --muted: #a8b7ca;
+    --accent: #f5b942;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    padding: 26px 16px;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+header h1 {
+    font-size: clamp(25px, 5vw, 34px);
+    margin-bottom: 8px;
+}
+
+header p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.lab {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 16px;
+}
+
+.panel {
+    padding: 19px;
+    background: var(--panel);
+    border: 1px solid #33475e;
+    border-radius: 14px;
+}
+
+.panel h2 {
+    font-size: 17px;
+    margin-bottom: 14px;
+}
+
+.scene {
+    height: 330px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 11px;
+    background: linear-gradient(#142b53, #315b7b 65%, #526c43 65%);
+}
+
+.sun {
+    position: absolute;
+    width: 58px;
+    height: 58px;
+    top: 24px;
+    left: 28px;
+    border-radius: 50%;
+    background: #ffd65b;
+    box-shadow: 0 0 35px #ffb52c;
+}
+
+.atmosphere {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 69%;
+    border-bottom: 2px dashed #8cc9ed99;
+    background: linear-gradient(#6da8dc22, #6da8dc05);
+}
+
+.atmosphere-label {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 11px;
+    color: #cce9ff;
+}
+
+.earth {
+    position: absolute;
+    bottom: -80px;
+    left: 50%;
+    width: 250px;
+    height: 160px;
+    transform: translateX(-50%);
+    border-radius: 50% 50% 0 0;
+    background: linear-gradient(#5caa65, #286c50);
+    border-top: 4px solid #a3d477;
+    box-shadow: 0 -5px 20px #70c77b66;
+}
+
+.earth::before {
+    content: "";
+    position: absolute;
+    top: 25px;
+    left: 35px;
+    width: 70px;
+    height: 30px;
+    background: #7dbb69;
+    border-radius: 50%;
+    transform: rotate(-20deg);
+}
+
+.earth::after {
+    content: "";
+    position: absolute;
+    top: 18px;
+    right: 35px;
+    width: 55px;
+    height: 25px;
+    background: #8ac46d;
+    border-radius: 50%;
+    transform: rotate(18deg);
+}
+
+.ray {
+    position: absolute;
+    height: 3px;
+    border-radius: 4px;
+    transform-origin: left center;
+    pointer-events: none;
+}
+
+.sun-ray {
+    background: #ffe16d;
+    box-shadow: 0 0 7px #ffe16d;
+}
+
+.heat-ray {
+    background: #ff8756;
+    box-shadow: 0 0 7px #ff8756;
+}
+
+.ray-label {
+    position: absolute;
+    font-size: 10px;
+    font-weight: bold;
+    color: #fff0c1;
+}
+
+.co2-particle {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #a6d8ed;
+    box-shadow: 0 0 7px #a6d8ed;
+}
+
+.controls {
+    margin-top: 18px;
+}
+
+.control-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.control-heading strong {
+    color: var(--accent);
+    font-size: 23px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.range-labels {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+button {
+    padding: 9px 12px;
+    border: 1px solid #496078;
+    border-radius: 7px;
+    background: #263b53;
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #365371;
+}
+
+.stats {
+    display: grid;
+    gap: 11px;
+}
+
+.stat {
+    padding: 13px;
+    border-radius: 9px;
+    background: #101e30;
+}
+
+.stat span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.stat strong {
+    font-size: 21px;
+}
+
+.heat-bar {
+    height: 12px;
+    margin-top: 9px;
+    background: #34465b;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.heat-fill {
+    height: 100%;
+    width: 30%;
+    background: linear-gradient(90deg, #f5c44b, #f47b39, #e94b39);
+    border-radius: inherit;
+    transition: width 0.3s;
+}
+
+.status {
+    margin-top: 14px;
+    padding: 13px;
+    border-radius: 9px;
+    background: #173c36;
+    color: #81e2b4;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.explanation {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-top: 15px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+footer {
+    margin-top: 18px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+@media (max-width: 680px) {
+    .lab {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Greenhouse Effect Demo</h1>
+        <p>Adjust atmospheric CO₂ and discover how greenhouse gases influence Earth's temperature.</p>
+    </header>
+
+    <div class="lab">
+        <section class="panel">
+            <h2>Earth's Atmosphere</h2>
+
+            <div class="scene" id="scene">
+                <div class="sun"></div>
+                <div class="atmosphere"></div>
+                <div class="atmosphere-label">ATMOSPHERE</div>
+                <div class="earth"></div>
+
+                <div class="ray sun-ray" style="left:75px; top:85px; width:150px; transform:rotate(53deg);"></div>
+                <div class="ray sun-ray" style="left:75px; top:85px; width:190px; transform:rotate(65deg);"></div>
+                <div class="ray-label" style="left:85px; top:105px;">Sunlight</div>
+
+                <div id="heatRays"></div>
+                <div id="particles"></div>
+            </div>
+
+            <div class="legend">
+                <span><i class="dot" style="background:#ffe16d"></i>Incoming sunlight</span>
+                <span><i class="dot" style="background:#ff8756"></i>Infrared heat</span>
+                <span><i class="dot" style="background:#a6d8ed"></i>CO₂ molecules</span>
+            </div>
+
+            <div class="controls">
+                <div class="control-heading">
+                    <label for="co2Slider">Atmospheric CO₂</label>
+                    <strong id="co2Value">420 ppm</strong>
+                </div>
+
+                <input type="range" id="co2Slider" min="200" max="1000" value="420" step="10">
+
+                <div class="range-labels">
+                    <span>200 ppm</span>
+                    <span>1000 ppm</span>
+                </div>
+
+                <div class="presets">
+                    <button data-value="280">Pre-industrial</button>
+                    <button data-value="420">Modern reference</button>
+                    <button data-value="800">High CO₂</button>
+                    <button data-value="1000">Very high CO₂</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Atmospheric Readings</h2>
+
+            <div class="stats">
+                <div class="stat">
+                    <span>CO₂ Concentration</span>
+                    <strong id="co2Stat">420 ppm</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Relative Heat Trapping</span>
+                    <strong id="heatStat">42%</strong>
+                    <div class="heat-bar">
+                        <div class="heat-fill" id="heatFill"></div>
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <span>Illustrative Temperature</span>
+                    <strong id="temperature">15.0 °C</strong>
+                </div>
+            </div>
+
+            <div class="status" id="status">
+                Greenhouse gases absorb and re-emit some outgoing infrared radiation.
+            </div>
+
+            <div class="explanation">
+                <strong>How it works</strong>
+                <p style="margin-top:6px;">
+                    Sunlight passes through the atmosphere and warms Earth's surface. The surface emits infrared radiation. Greenhouse gases such as CO₂ absorb and re-emit some of this energy, slowing the loss of heat to space.
+                </p>
+                <p style="margin-top:10px;">
+                    Increasing CO₂ strengthens this greenhouse effect, producing additional warming until the climate system approaches a new energy balance.
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        Educational illustration · Simplified model, not a climate prediction or real-time temperature calculator.
+    </footer>
+</div>
+
+<script>
+const co2Slider = document.getElementById("co2Slider");
+const co2Value = document.getElementById("co2Value");
+const co2Stat = document.getElementById("co2Stat");
+const heatStat = document.getElementById("heatStat");
+const heatFill = document.getElementById("heatFill");
+const temperature = document.getElementById("temperature");
+const status = document.getElementById("status");
+const heatRays = document.getElementById("heatRays");
+const particles = document.getElementById("particles");
+
+function createParticles(count) {
+    particles.innerHTML = "";
+
+    for (let i = 0; i < count; i++) {
+        const particle = document.createElement("div");
+        particle.className = "co2-particle";
+
+        const x = 20 + Math.random() * 85;
+        const y = 35 + Math.random() * 150;
+
+        particle.style.left = x + "%";
+        particle.style.top = y + "px";
+
+        particles.appendChild(particle);
+    }
+}
+
+function createHeatRays(trapping) {
+    heatRays.innerHTML = "";
+
+    const rays = [
+        { x: 47, y: 180, length: 95, angle: -105 },
+        { x: 54, y: 205, length: 105, angle: -80 },
+        { x: 62, y: 185, length: 90, angle: -115 },
+        { x: 38, y: 205, length: 100, angle: -65 },
+        { x: 70, y: 210, length: 90, angle: -95 }
+    ];
+
+    rays.forEach(function(ray, index) {
+        const line = document.createElement("div");
+        line.className = "ray heat-ray";
+        line.style.left = ray.x + "%";
+        line.style.top = ray.y + "px";
+        line.style.width = ray.length + "px";
+        line.style.transform = "rotate(" + ray.angle + "deg)";
+
+        const isTrapped = index < Math.round(trapping / 20);
+
+        if (isTrapped) {
+            line.style.opacity = "0.9";
+            line.style.transform = "rotate(" + (ray.angle + 45) + "deg)";
+        } else {
+            line.style.opacity = "0.35";
+        }
+
+        heatRays.appendChild(line);
+    });
+}
+
+function updateSimulation() {
+    const co2 = Number(co2Slider.value);
+
+    const relativeHeat = Math.round(
+        100 * (1 - Math.exp(-0.0009 * (co2 - 200)))
+    );
+
+    const temperatureValue = 15 + 3.5 * Math.log2(co2 / 420);
+
+    co2Value.textContent = co2 + " ppm";
+    co2Stat.textContent = co2 + " ppm";
+    heatStat.textContent = relativeHeat + "%";
+    heatFill.style.width = relativeHeat + "%";
+    temperature.textContent = temperatureValue.toFixed(1) + " °C";
+
+    createParticles(Math.round(5 + co2 / 30));
+    createHeatRays(relativeHeat);
+
+    if (co2 < 350) {
+        status.textContent =
+            "Lower CO₂ concentration: less outgoing infrared radiation is absorbed in this simplified illustration.";
+    } else if (co2 < 600) {
+        status.textContent =
+            "Greenhouse gases absorb and re-emit some outgoing infrared radiation, helping maintain Earth's temperature.";
+    } else {
+        status.textContent =
+            "Higher CO₂ concentration: more infrared radiation is absorbed and re-emitted, increasing the greenhouse effect.";
+    }
+}
+
+co2Slider.addEventListener("input", updateSimulation);
+
+document.querySelectorAll(".presets button").forEach(function(button) {
+    button.addEventListener("click", function() {
+        co2Slider.value = button.dataset.value;
+        updateSimulation();
+    });
+});
+
+updateSimulation();
+</script>
+
+</body>
+</html>
